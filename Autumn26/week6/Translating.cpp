@@ -14,7 +14,10 @@ int s(const std::string &a, const std::vector<std::string> &vd)
     }
     return -1;
 }
-void t(const std::vector<std::string> &vad, const std::vector<std::string> &vr, const std::vector<std::string> &vm, std::vector<std::string> &vo)
+void t(const std::vector<std::string> &vad,
+       const std::vector<std::string> &vr,
+       const std::vector<std::string> &vm,
+       std::vector<std::string> &vo)
 {
     for (int i = 0; i < vad.size(); i++)
     {
