@@ -75,8 +75,7 @@ std::vector<std::vector<int>> makesudokusubsq(const std::vector<std::vector<int>
             {
                 for (int l = 0; l < subsidelen; l++) // add to col index
                 {
-                    sudokuinsubsq[r - j + k].push_back(sudokuinrow[r]
-                                                                  [c]);
+                    sudokuinsubsq[r - j + k].push_back(sudokuinrow[r][c]);
                     c++;
                 }
             }

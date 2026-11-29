@@ -1,60 +1,47 @@
 #include <iostream>
 #include <vector>
 #include <string>
+int search_vector(const char &n, const std::string &v)
+{
+    for (int i = 0; i < v.size(); i++)
+    {
+        if (v[i] == n)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
 void search_first_letter(const std::vector<std::string> &grid,
                          const std::string &word,
-                         std::vector<std::vector<int>> &first_letter_coordinates)
+                         std::string &first_letters,
+                         std::vector<std::vector<int>> &first_letter_coordinates,
+                         int &index)
 {
-    if (grid.size() >= word.size())
+    char first_letter = word[0];
+    for (int i = 0; i < grid.size(); i++)
     {
-        for (int i = 0; i < (grid.size() - word.size() + 1); i++)
+        std::vector<int> r;
+        for (int j = 0; j < grid[i].size(); j++)
         {
-            std::vector<int> r;
-            for (int j = 0; j < grid[i].size(); j++)
+            if (first_letter == grid[i][j])
             {
-                if (word[0] == grid[i][j])
-                {
-                    r.push_back(j);
-                }
-            }
-            first_letter_coordinates.push_back(r);
-        }
-        if (grid[0].size() >= word.size())
-        {
-            for (int i = (grid.size() - word.size() + 1); i < grid.size(); i++)
-            {
-                std::vector<int> r;
-                for (int j = 0; j < (grid[i].size() - word.size() + 1); j++)
-                {
-                    if (word[0] == grid[i][j])
-                    {
-                        r.push_back(j);
-                    }
-                }
-                first_letter_coordinates.push_back(r);
+                r.push_back(j);
             }
         }
+        first_letter_coordinates.push_back(r);
     }
-    else if (grid[0].size() >= word.size())
-    {
-        for (int i = 0; i < grid.size(); i++)
-        {
-            std::vector<int> r;
-            for (int j = 0; j < (grid[i].size() - word.size() + 1); j++)
-            {
-                if (word[0] == grid[i][j])
-                {
-                    r.push_back(j);
-                }
-            }
-            first_letter_coordinates.push_back(r);
-        }
-    }
+    first_letters.push_back(first_letter);
+    index = first_letters.size() - 1;
 }
 bool check_row(const std::vector<std::string> &grid,
                const std::string &word,
                const int &row, const int &col)
 {
+    if (grid[row].size() < col + word.size())
+    {
+        return 0;
+    }
     for (int i = 1; i < word.size(); i++)
     {
         if (word[i] != grid[row][col + i])
@@ -68,8 +55,16 @@ bool check_column(const std::vector<std::string> &grid,
                   const std::string &word,
                   const int &row, const int &col)
 {
+    if (grid.size() < row + word.size())
+    {
+        return 0;
+    }
     for (int i = 1; i < word.size(); i++)
     {
+        if (col >= grid[row + i].size())
+        {
+            return 0;
+        }
         if (word[i] != grid[row + i][col])
         {
             return 0;
@@ -128,7 +123,12 @@ void find_words(const std::vector<std::string> &grid,
                 std::vector<std::string> &solution,
                 std::vector<std::string> &not_found)
 {
+    if (grid.empty() && words.empty())
+    {
+        return;
+    }
     solution.clear();
+    not_found.clear();
     for (int i = 0; i < grid.size(); i++)
     {
         std::string row;
@@ -138,23 +138,37 @@ void find_words(const std::vector<std::string> &grid,
         }
         solution.push_back(row);
     }
+    std::string first_letters;
+    std::vector<std::vector<std::vector<int>>> first_letters_coordinates;
     for (int i = 0; i < words.size(); i++)
     {
         std::string word = words[i];
-        std::vector<std::vector<int>> first_letter_coordinates;
-        search_first_letter(grid, word, first_letter_coordinates);
-        int row, col;
-        bool row_or_column;
-        bool found = find_word(grid, word,
-                               first_letter_coordinates,
-                               row, col, row_or_column);
-        if (found)
+        if (word.size() == 0)
         {
-            get_solution(word, row, col, row_or_column, solution);
+            not_found.push_back(word);
         }
         else
         {
-            not_found.push_back(word);
+            int contained = search_vector(word[0], first_letters);
+            if (contained == -1)
+            {
+                std::vector<std::vector<int>> first_letter_coordinates;
+                search_first_letter(grid, word, first_letters, first_letter_coordinates, contained);
+                first_letters_coordinates.push_back(first_letter_coordinates);
+            }
+            int row, col;
+            bool row_or_column;
+            bool found = find_word(grid, word,
+                                   first_letters_coordinates[contained],
+                                   row, col, row_or_column);
+            if (found)
+            {
+                get_solution(word, row, col, row_or_column, solution);
+            }
+            else
+            {
+                not_found.push_back(word);
+            }
         }
     }
 }
