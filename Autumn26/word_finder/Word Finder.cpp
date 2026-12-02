@@ -143,11 +143,7 @@ void find_words(const std::vector<std::string> &grid,
     for (int i = 0; i < words.size(); i++)
     {
         std::string word = words[i];
-        if (word.size() == 0)
-        {
-            not_found.push_back(word);
-        }
-        else
+        if (word.size() > 0)
         {
             int contained = search_vector(word[0], first_letters);
             if (contained == -1)
@@ -169,6 +165,10 @@ void find_words(const std::vector<std::string> &grid,
             {
                 not_found.push_back(word);
             }
+        }
+        else
+        {
+            not_found.push_back(word);
         }
     }
 }
